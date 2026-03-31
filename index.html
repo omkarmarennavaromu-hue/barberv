@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Slotra — Salon Booking Marketplace | Futuristic SaaS</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      cursor: none;
+    }
+
+    body {
+      background: #0a0a0a;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Poppins', sans-serif;
+      overflow-x: hidden;
+      color: #FFF5E6;
+      scroll-behavior: smooth;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap');
+
+    /* Custom Cursor */
+    .cursor-dot {
+      width: 8px;
+      height: 8px;
+      background: #ff6b35;
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      box-shadow: 0 0 12px #ff6b35, 0 0 6px #ff4500;
+      transition: transform 0.1s ease, width 0.2s, height 0.2s;
+    }
+    .cursor-trail {
+      width: 32px;
+      height: 32px;
+      border: 2px solid rgba(255, 107, 53, 0.7);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      backdrop-filter: blur(2px);
+      transition: all 0.08s linear;
+      will-change: transform;
+    }
+    a, button, .glass-card, .demo-card, .benefit-card, .step-card, .cta-btn, .submit-btn {
+      cursor: none !important;
+    }
+
+    /* Animated Grid */
+    .animated-grid {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(255, 107, 53, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 107, 53, 0.04) 1px, transparent 1px);
+      background-size: 50px 50px;
+      z-index: -2;
+      pointer-events: none;
+      animation: gridMove 20s linear infinite;
+    }
+    @keyframes gridMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(50px, 50px); }
+    }
+
+    /* Floating Orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.35;
+      z-index: -1;
+      pointer-events: none;
+      animation: floatOrb 22s infinite alternate ease-in-out;
+    }
+    .orb1 { width: 55vw; height: 55vw; background: #ff6b35; top: -20vh; left: -20vw; opacity: 0.25; }
+    .orb2 { width: 65vh; height: 65vh; background: #e34d2c; bottom: -15vh; right: -15vw; animation-duration: 27s; opacity: 0.3; }
+    .orb3 { width: 45vw; height: 45vw; background: #ff8c42; bottom: 25%; left: 15%; animation-duration: 24s; opacity: 0.2; }
+
+    /* Glass Cards */
+    .glass-card, .step-card, .benefit-card {
+      background: rgba(10, 10, 10, 0.65);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 107, 53, 0.5);
+      border-radius: 28px;
+      padding: 1.8rem;
+      transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+    .glass-card:hover, .step-card:hover, .benefit-card:hover {
+      border-color: #ff6b35;
+      transform: translateY(-6px);
+      box-shadow: 0 20px 30px -10px rgba(255, 107, 53, 0.3);
+    }
+
+    /* Hero Section with Video */
+    .hero-section {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 3rem 1.5rem;
+      overflow: hidden;
+    }
+    .hero-video-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      overflow: hidden;
+    }
+    .hero-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      animation: fadeVideo 1.8s ease forwards;
+    }
+    @keyframes fadeVideo {
+      0% { opacity: 0; transform: scale(1.02); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .hero-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.85) 100%);
+      z-index: -1;
+    }
+    .hero-content {
+      max-width: 950px;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(16px);
+      border-radius: 48px;
+      padding: 3rem 2rem;
+      border: 1px solid rgba(255, 107, 53, 0.6);
+      box-shadow: 0 25px 45px rgba(0,0,0,0.6);
+      z-index: 2;
+    }
+    .hero-content h1 {
+      font-size: 3.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #FFF5E6, #ff8c42, #ff6b35);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.2;
+    }
+    .hero-content p {
+      color: #FFF0DC;
+      font-size: 1.25rem;
+    }
+    .btn-group {
+      margin-top: 2rem;
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .cta-btn {
+      background: linear-gradient(105deg, #ff6b35, #e34d2c);
+      border: none;
+      padding: 0.9rem 2.2rem;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #ffffff;
+      transition: 0.2s;
+      box-shadow: 0 0 12px rgba(255, 107, 53, 0.5);
+    }
+    .cta-outline {
+      background: transparent;
+      border: 1.8px solid #ff6b35;
+      color: #ffb07c;
+      box-shadow: none;
+    }
+    .cta-outline:hover {
+      background: rgba(255, 107, 53, 0.15);
+      transform: scale(1.02);
+    }
+    .cta-btn:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 22px #ff6b35;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(18px);
+      background: rgba(0, 0, 0, 0.7);
+      border-bottom: 1px solid rgba(255, 107, 53, 0.4);
+      padding: 1rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff0dc, #ff8c42);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: #FFF0DC;
+      text-decoration: none;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+    .nav-links a:hover {
+      color: #ff8c42;
+      text-shadow: 0 0 6px #ff6b35;
+    }
+    .register-nav-btn {
+      background: linear-gradient(105deg, #ff6b35, #d43f1a);
+      padding: 0.5rem 1.4rem;
+      border-radius: 40px;
+      font-weight: 700;
+      color: #ffffff !important;
+    }
+    .register-nav-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 14px #ff6b35;
+    }
+
+    /* Sections */
+    section {
+      padding: 5rem 2rem;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    .section-title {
+      font-size: 2.5rem;
+      margin-bottom: 2.5rem;
+      text-align: center;
+      font-weight: 700;
+      background: linear-gradient(135deg, #FFF5E6, #ffb07c);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+    .steps {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+    }
+    .step-card {
+      flex: 1;
+      min-width: 220px;
+      text-align: center;
+    }
+    .step-num {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #ff6b35;
+      text-shadow: 0 0 8px #ff6b35;
+    }
+
+    /* Demo Section */
+    .demo-showcase {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: center;
+      align-items: stretch;
+    }
+    .demo-card {
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 107, 53, 0.5);
+      border-radius: 32px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+    }
+    .whats-preview {
+      background: #0f0e0a;
+      border-left: 6px solid #25D366;
+    }
+    .bubble {
+      background: #1f1c16;
+      border-radius: 20px;
+      padding: 1rem;
+      margin: 0.5rem 0;
+      color: #FFF0DC;
+    }
+    .salon-card {
+      background: rgba(255, 107, 53, 0.08);
+      border-radius: 28px;
+      padding: 1.2rem;
+      border: 1px solid rgba(255, 107, 53, 0.3);
+    }
+    input {
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 107, 53, 0.5);
+      border-radius: 40px;
+      padding: 12px 18px;
+      width: 100%;
+      margin: 12px 0;
+      color: #FFF5E6;
+      font-size: 1rem;
+    }
+    input:focus {
+      outline: none;
+      border-color: #ff6b35;
+      box-shadow: 0 0 12px #ff6b35;
+    }
+    .demo-btn {
+      background: #25D366;
+      border: none;
+      padding: 12px;
+      border-radius: 40px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      width: 100%;
+      margin-top: 1rem;
+      color: #000;
+    }
+    .demo-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 18px #25D366;
+    }
+    .benefit-card {
+      text-align: center;
+    }
+    .glass-form {
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(12px);
+      border-radius: 40px;
+      padding: 2rem;
+      max-width: 700px;
+      margin: 0 auto;
+      border: 1px solid rgba(255, 107, 53, 0.5);
+    }
+    .submit-btn {
+      background: linear-gradient(95deg, #ff6b35, #d43f1a);
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 60px;
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: white;
+    }
+    .submit-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 18px #ff6b35;
+    }
+    footer {
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      text-align: center;
+      padding: 2.5rem;
+      border-top: 1px solid rgba(255, 107, 53, 0.3);
+      color: #FFF0DC;
+    }
+    @media (max-width: 800px) {
+      .navbar { flex-direction: column; gap: 1rem; padding: 1rem; }
+      .hero-content h1 { font-size: 2.5rem; }
+      section { padding: 3rem 1.2rem; }
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(35px);
+      transition: all 0.85s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<div class="animated-grid"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="cursor-dot"></div>
+<div class="cursor-trail"></div>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="logo">Slotra</div>
+  <div class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#howitworks">How It Works</a>
+    <a href="#benefits">Benefits</a>
+    <a href="#demo">Demo</a>
+    <a href="#register">Register</a>
+    <a href="#register-form" class="register-nav-btn">Register Salon</a>
+  </div>
+</nav>
+
+<!-- Hero Section with PREMIUM BARBER VIDEO BACKGROUND (working) -->
+<section id="home" class="hero-section">
+  <div class="hero-video-wrapper">
+    <video class="hero-video" autoplay loop muted playsinline>
+      <!-- HIGH-QUALITY BARBER / HAIRCUT VIDEO from Pexels (Royalty-Free) -->
+      <source src="https://videos.pexels.com/video-files/3195394/3195394-uhd_2560_1440_30fps.mp4" type="video/mp4">
+      <source src="https://videos.pexels.com/video-files/3828922/3828922-uhd_2560_1440_25fps.mp4" type="video/mp4">
+      <!-- Fallback message if video fails -->
+      Your browser does not support the video tag.
+    </video>
+    <div class="hero-overlay"></div>
+  </div>
+  <div class="hero-content">
+    <h1>Get More Customers to Your Salon<br>Without Spending Money</h1>
+    <p style="font-size: 1.3rem; margin-top: 1rem;">Customers book time before coming. No waiting. More business for you.</p>
+    <div class="btn-group">
+      <button class="cta-btn" id="scrollToDemoBtn">✨ See Live Demo</button>
+      <button class="cta-btn cta-outline" id="scrollToRegisterBtn">📌 Register Salon</button>
+    </div>
+  </div>
+</section>
+
+<!-- Problem Section -->
+<section id="problem" class="reveal">
+  <h2 class="section-title">Salon Owners Face Silent Struggles</h2>
+  <div class="grid-3">
+    <div class="glass-card">🚶‍♂️ <h3>Waiting customers leave</h3><p>Long wait times make customers walk out, losing 40% potential revenue.</p></div>
+    <div class="glass-card">🚪 <h3>Only walk-in customers</h3><p>No pre-booking means unpredictable crowd & empty chairs.</p></div>
+    <div class="glass-card">📉 <h3>No online visibility</h3><p>Small town salons remain invisible to nearby customers searching online.</p></div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section id="howitworks" class="reveal">
+  <h2 class="section-title">How Slotra Powers Your Business</h2>
+  <div class="steps">
+    <div class="step-card"><div class="step-num">01</div><h3>📱 Customer books</h3><p>On Slotra website, picks time & service</p></div>
+    <div class="step-card"><div class="step-num">02</div><h3>💬 WhatsApp alert</h3><p>Instant booking notification to salon WhatsApp</p></div>
+    <div class="step-card"><div class="step-num">03</div><h3>✂️ Arrives on time</h3><p>No waiting, happy customer, more turnover</p></div>
+  </div>
+</section>
+
+<!-- Interactive Demo -->
+<section id="demo" class="reveal">
+  <h2 class="section-title">Experience Live Demo — Book Instantly</h2>
+  <div class="demo-showcase">
+    <div class="demo-card">
+      <div class="salon-card">
+        <h3 style="color:#ff8c42;">✂️ King Salon – Main Road</h3>
+        <p>Haircut ₹80 | Shave ₹40 | Hair Spa ₹199</p>
+        <hr style="border-color:#ff6b35; margin: 12px 0;">
+        <label>Your Name</label>
+        <input type="text" id="demoName" placeholder="e.g. Ramesh" value="Ramesh">
+        <label>Preferred Time</label>
+        <input type="text" id="demoTime" placeholder="e.g. 5:30 PM" value="5:30 PM">
+        <button id="whatsappBookBtn" class="demo-btn">📲 Book on WhatsApp</button>
+      </div>
+    </div>
+    <div class="demo-card whats-preview">
+      <h3 style="color:#25D366;">💬 WhatsApp Preview</h3>
+      <div class="bubble">
+        <strong>✨ New Booking ✨</strong><br>
+        <span id="previewName">Name: Ramesh</span><br>
+        <span id="previewTime">Time: 5:30 PM</span><br>
+        <span>Salon: King Salon (Main Road)</span><br>
+        <span>Service: Haircut / Shave</span>
+      </div>
+      <p style="font-size:0.8rem; margin-top:0.5rem;">⬆️ How message appears on salon owner WhatsApp</p>
+    </div>
+  </div>
+</section>
+
+<!-- Benefits -->
+<section id="benefits" class="reveal">
+  <h2 class="section-title">Why Small Town Salons Love Slotra</h2>
+  <div class="grid-3">
+    <div class="benefit-card">💰 <h3>No cost to join</h3><p>Zero subscription, forever free for salon owners.</p></div>
+    <div class="benefit-card">📱 <h3>No app to learn</h3><p>Works via WhatsApp — your favorite tool.</p></div>
+    <div class="benefit-card">⚡ <h3>Works with WhatsApp</h3><p>Instant notifications, familiar interface.</p></div>
+    <div class="benefit-card">📈 <h3>More daily customers</h3><p>Fill empty slots with pre-booking.</p></div>
+    <div class="benefit-card">🛠️ <h3>Simple setup</h3><p>Register in 2 minutes, start receiving bookings.</p></div>
+    <div class="benefit-card">🏆 <h3>Visibility boost</h3><p>Get discovered by nearby customers.</p></div>
+  </div>
+</section>
+
+<!-- Registration Form -->
+<section id="register" class="reveal">
+  <h2 class="section-title">Claim Your Salon Page — Free Forever</h2>
+  <div class="glass-form">
+    <input type="text" id="salonName" placeholder="Salon name *">
+    <input type="text" id="ownerName" placeholder="Owner name *">
+    <input type="tel" id="whatsappNumber" placeholder="WhatsApp number (with country code) *">
+    <input type="text" id="area" placeholder="Area / Town *">
+    <input type="text" id="services" placeholder="Services (e.g. Haircut, Shave, Facial)">
+    <button id="glowingSubmitBtn" class="submit-btn">🌟 Register Salon →</button>
+    <p id="formFeedback" style="margin-top: 1rem; font-size:0.9rem; color: #ff8c42;"></p>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 Slotra — Empowering Small Town Salons | Orange Edition</p>
+  <p style="font-size:0.8rem; margin-top: 0.6rem;">✨ No hidden fees. Built for growth. WhatsApp-powered. ✨</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursorDot = document.querySelector('.cursor-dot');
+  const cursorTrail = document.querySelector('.cursor-trail');
+  let mouseX = 0, mouseY = 0;
+  let trailX = 0, trailY = 0;
+  
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    cursorDot.style.transform = `translate(${mouseX - 4}px, ${mouseY - 4}px)`;
+  });
+  
+  function animateTrail() {
+    trailX += (mouseX - trailX) * 0.18;
+    trailY += (mouseY - trailY) * 0.18;
+    cursorTrail.style.transform = `translate(${trailX - 16}px, ${trailY - 16}px)`;
+    requestAnimationFrame(animateTrail);
+  }
+  animateTrail();
+  
+  const interactiveElems = document.querySelectorAll('a, button, .glass-card, .demo-card, .benefit-card, .step-card, .cta-btn, .submit-btn, .demo-btn');
+  interactiveElems.forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursorDot.style.width = '20px';
+      cursorDot.style.height = '20px';
+      cursorTrail.style.width = '52px';
+      cursorTrail.style.height = '52px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursorDot.style.width = '8px';
+      cursorDot.style.height = '8px';
+      cursorTrail.style.width = '32px';
+      cursorTrail.style.height = '32px';
+    });
+  });
+  
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      e.preventDefault();
+      const targetId = this.getAttribute('href').substring(1);
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  
+  document.getElementById('scrollToDemoBtn')?.addEventListener('click', () => {
+    document.getElementById('demo').scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('scrollToRegisterBtn')?.addEventListener('click', () => {
+    document.getElementById('register').scrollIntoView({ behavior: 'smooth' });
+  });
+  
+  // Demo WhatsApp
+  const nameInput = document.getElementById('demoName');
+  const timeInput = document.getElementById('demoTime');
+  const previewNameSpan = document.getElementById('previewName');
+  const previewTimeSpan = document.getElementById('previewTime');
+  
+  function updatePreview() {
+    let name = nameInput.value.trim() || "Ramesh";
+    let time = timeInput.value.trim() || "5:30 PM";
+    previewNameSpan.innerText = `Name: ${name}`;
+    previewTimeSpan.innerText = `Time: ${time}`;
+  }
+  nameInput.addEventListener('input', updatePreview);
+  timeInput.addEventListener('input', updatePreview);
+  updatePreview();
+  
+  document.getElementById('whatsappBookBtn').addEventListener('click', () => {
+    let name = nameInput.value.trim() || "Ramesh";
+    let time = timeInput.value.trim() || "5:30 PM";
+    const message = `New Booking%0AName: ${encodeURIComponent(name)}%0ATime: ${encodeURIComponent(time)}%0ASalon: King Salon (Main Road)%0AService: Haircut / Shave`;
+    window.open(`https://wa.me/919876543210?text=${message}`, '_blank');
+  });
+  
+  // Registration
+  const submitRegBtn = document.getElementById('glowingSubmitBtn');
+  const formFeedback = document.getElementById('formFeedback');
+  submitRegBtn.addEventListener('click', () => {
+    const salon = document.getElementById('salonName').value.trim();
+    const owner = document.getElementById('ownerName').value.trim();
+    const whatsapp = document.getElementById('whatsappNumber').value.trim();
+    const area = document.getElementById('area').value.trim();
+    if(!salon || !owner || !whatsapp || !area) {
+      formFeedback.innerText = "⚠️ Please fill all required fields (Salon, Owner, WhatsApp, Area).";
+      return;
+    }
+    formFeedback.innerHTML = `✅ Registration successful! ${salon} will receive onboarding details on WhatsApp. 🚀`;
+    setTimeout(() => formFeedback.style.opacity = "0.9", 3000);
+  });
+  
+  // Scroll reveal
+  const revealElements = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('active');
+    });
+  }, { threshold: 0.15 });
+  revealElements.forEach(el => observer.observe(el));
+  
+  // Disable custom cursor on touch
+  if (window.matchMedia("(pointer: coarse)").matches) {
+    cursorDot.style.display = 'none';
+    cursorTrail.style.display = 'none';
+    document.body.style.cursor = 'auto';
+  }
+  
+  // Ensure video plays
+  const video = document.querySelector('.hero-video');
+  if(video) {
+    video.play().catch(e => console.log("Autoplay prevented, but video element is present"));
+  }
+</script>
+</body>
+</html>
